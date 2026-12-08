@@ -1,0 +1,30 @@
+# Simple Pipeline (caller)
+# Calls the central UiPath pipeline in OpatzCICDtest/CICDWorkflow.
+# The Orchestrator folder is read from environment/env.json:
+#   folder set -> package goes to that folder's feed, folder empty -> tenant feed.
+# Processes are not created or updated; only the package is published.
+#
+#   push to dev           -> pack, keep package as artifact, publish package to DEV
+#   pull request into prod -> download that same package, publish package to PROD
+
+name: Simple Pipeline
+
+on:
+  push:
+    branches: [Dev]
+  pull_request:
+    branches: [Prod]
+
+permissions:
+  contents: read
+  actions: read   # lets the pull request run download the package built by the push run
+
+jobs:
+  uipath:
+    uses: OpatzCICDtest/CICDWorkflow/.github/workflows/simple-pipeline.yml@main
+    # The central workflow lives in another organization, where "secrets: inherit" does not work.
+    # Pass the secrets by name (set them in this organization or repo: Settings -> Secrets and variables -> Actions).
+    secrets:
+      UIPATH_APP_ID: ${{ secrets.UIPATH_APP_ID }}
+      UIPATH_APP_SECRET: ${{ secrets.UIPATH_APP_SECRET }}
+
